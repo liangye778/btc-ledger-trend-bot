@@ -51,6 +51,9 @@ const TRAIL = 0.06; // trailing stop: 6% below the peak since entry
 const STOP = 0.03; // hard stop: 3% below the entry fill price
 const MIN_HOLD = 8; // steps before an EMA-cross exit may fire
 const COOLDOWN = 24; // steps to rest an asset after an exit
+const MAX_ENTRY_STEP = 280; // no new buys once an asset has seen 280 lines:
+// with 288 steps a later entry fills with only a few candles left before the
+// forced sale at the close, which cannot cover the 0.6% round-trip fee.
 const MAX_POSITIONS = 2; // at most two 40% buys (a third would be rejected)
 const HOLD = { action: 'hold' } as const;
 
@@ -185,6 +188,7 @@ function decide(line: string): object {
 
   // Not holding: enter only on a sustained, confirmed uptrend.
   if (step - v.lastExit < COOLDOWN) return HOLD;
+  if (step >= MAX_ENTRY_STEP) return HOLD;
   if (openPositions() >= MAX_POSITIONS) return HOLD;
   if (!(ef > es * EMA_MARGIN && closePx > ef)) return HOLD;
   if (ret(v.closes, 12) < RET_12) return HOLD;

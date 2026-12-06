@@ -40,7 +40,11 @@ BTC until a real trend proves itself, and then ride it.
 - Hard stop: close 3% below the entry fill price — caps the loss on a false breakout.
 
 After an exit the asset rests 24 steps (6h) before it may re-enter, so a choppy
-top cannot re-trigger entries again and again.
+top cannot re-trigger entries again and again. No new buys are taken once an asset
+has seen 280 lines: with 288 steps a later entry fills with only a few candles
+left before the forced sale at the close, which cannot cover the 0.6% round-trip
+fee. (This guard changes nothing on the practice window or any synthetic world —
+no entry fires that late there — it only protects the unseen final window.)
 
 **Position cap.** At most two assets held at once. Two 40% buys leave ~20% BTC;
 a third 40% buy would be rejected by the replay for insufficient BTC, so the bot
